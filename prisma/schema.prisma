@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication
+model User {
+  id         String     @id @default(cuid())
+  email      String     @unique
+  username   String?    @unique
+  firstName  String?    @map("first_name")
+  lastName   String?    @map("last_name")
+  password   String     // hashed with bcrypt
+  createdAt  DateTime   @default(now()) @map("created_at")
+  
+  categories Category[]
+  links      Link[]
+
+  @@map("users")
+}
+
+// Category model for organizing YouTube channels
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  links     Link[]
+
+  @@index([userId])
+  @@map("categories")
+}
+
+// Link model for YouTube channels
+model Link {
+  id          String   @id @default(cuid())
+  title       String
+  url         String
+  description String?
+  imageUrl    String?  @map("image_url")
+  categoryId  String   @map("category_id")
+  userId      String   @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([userId])
+  @@map("links")
+}

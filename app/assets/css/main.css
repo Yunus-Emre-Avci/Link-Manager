@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Force dark mode globally */
+html,
+body {
+  @apply bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950;
+  color-scheme: dark;
+}
+
+/* Override Nuxt UI light mode */
+html.dark {
+  @apply bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950;
+}
+
+/* Ensure all backgrounds are dark */
+#__nuxt,
+#__layout {
+  @apply bg-transparent;
+}
